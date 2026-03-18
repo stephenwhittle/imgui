@@ -158,6 +158,13 @@ int main(int, char**)
         if (show_demo_window)
             ImGui::ShowDemoWindow(&show_demo_window);
 
+        ImGui::Begin("Test #9260");
+        static bool relative_mouse_mode = false;
+        ImGui::SetNextItemShortcut(ImGuiKey_F1, ImGuiInputFlags_RouteGlobal);
+        if (ImGui::Checkbox("RelativeMouseMode", &relative_mouse_mode))
+            SDL_SetWindowRelativeMouseMode(window, relative_mouse_mode);
+        ImGui::End();
+
         // 2. Show a simple window that we create ourselves. We use a Begin/End pair to create a named window.
         {
             static float f = 0.0f;

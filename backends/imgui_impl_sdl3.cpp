@@ -135,6 +135,7 @@ struct ImGui_ImplSDL3_Data
     int                     MouseButtonsDown;
     SDL_Cursor*             MouseCursors[ImGuiMouseCursor_COUNT];
     SDL_Cursor*             MouseLastCursor;
+    ImVec2                  MouseLastPos;
     int                     MousePendingLeaveFrame;
     bool                    MouseCanUseGlobalState;
     bool                    MouseCanReportHoveredViewport;  // This is hard to use/unreliable on SDL so we'll set ImGuiBackendFlags_HasMouseHoveredViewport dynamically based on state.
@@ -407,7 +408,14 @@ bool ImGui_ImplSDL3_ProcessEvent(const SDL_Event* event)
         {
             if (ImGui_ImplSDL3_GetViewportForWindowID(event->motion.windowID) == nullptr)
                 return false;
-            ImVec2 mouse_pos((float)event->motion.x, (float)event->motion.y);
+            IMGUI_DEBUG_LOG("motion %f,%f rel %f,%f\n", (float)event->motion.x, (float)event->motion.y, (float)event->motion.xrel, (float)event->motion.yrel);
+            ImVec2 mouse_pos;
+            SDL_Window* window = SDL_GetWindowFromID(event->motion.windowID);
+            if (SDL_GetWindowRelativeMouseMode(window))
+                mouse_pos = ImVec2(bd->MouseLastPos.x + event->motion.xrel, bd->MouseLastPos.y + event->motion.yrel);
+            else
+                mouse_pos = ImVec2(event->motion.x, event->motion.y);
+
             if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
             {
                 int window_x, window_y;
@@ -417,6 +425,7 @@ bool ImGui_ImplSDL3_ProcessEvent(const SDL_Event* event)
             }
             io.AddMouseSourceEvent(event->motion.which == SDL_TOUCH_MOUSEID ? ImGuiMouseSource_TouchScreen : ImGuiMouseSource_Mouse);
             io.AddMousePosEvent(mouse_pos.x, mouse_pos.y);
+			bd->MouseLastPos = mouse_pos;
             return true;
         }
         case SDL_EVENT_MOUSE_WHEEL:
@@ -783,6 +792,7 @@ static void ImGui_ImplSDL3_UpdateMouseData()
                 mouse_y -= window_y;
             }
             io.AddMousePosEvent(mouse_x, mouse_y);
+            bd->MouseLastPos = ImVec2(mouse_x, mouse_y);
         }
     }
 
