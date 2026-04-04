@@ -239,6 +239,8 @@ void ImGui_ImplSDLGPU3_RenderDrawData(ImDrawData* draw_data, SDL_GPUCommandBuffe
     ImGuiPlatformIO& platform_io = ImGui::GetPlatformIO();
     ImGui_ImplSDLGPU3_RenderState render_state;
     render_state.Device = bd->InitInfo.Device;
+    render_state.RenderPass = render_pass;
+    render_state.CommandBuffer = command_buffer;
     render_state.SamplerLinear = render_state.SamplerCurrent = bd->TexSamplerLinear;
     render_state.SamplerNearest = bd->TexSamplerNearest;
     platform_io.Renderer_RenderState = &render_state;
